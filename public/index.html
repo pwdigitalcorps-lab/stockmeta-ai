@@ -514,7 +514,7 @@ Rules: Generate 48-50 unique lowercase keywords (1-2 words each, no punctuation)
 {"title":"...","description":"...","keywords":["kw1","kw2"]}`;
 
         // Daftar model alternatif otomatis jika model utama sedang high demand (503) atau rate limit (429)
-        const candidateModels = ['gemini-3.8-flash', 'gemini-3.8-pro', 'gemini-2.0-flash'];
+        const candidateModels = ['gemini-3.8-flash', 'gemini-3.8-pro'];
         let data = null;
         let lastErrMessage = 'Server Google AI sedang sibuk.';
 

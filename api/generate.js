@@ -2,30 +2,43 @@
 // Serverless Function untuk Vercel yang menjaga keamanan GEMINI_API_KEY di sisi server
 
 export default async function handler(req, res) {
-    // Hanya izinkan metode POST
+    // Tambahkan header CORS agar aman diakses dari domain Vercel Anda
+    res.setHeader('Access-Control-Allow-Credentials', true);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+    if (req.method === 'OPTIONS') {
+        return res.status(200).end();
+    }
+
     if (req.method !== 'POST') {
         return res.status(405).json({ error: { message: 'Method Not Allowed. Gunakan POST.' } });
     }
 
-    // Ambil API Key dari Environment Variables Vercel
-    const apiKey = process.env.GEMINI_API_KEY;
+    // Ambil dan bersihkan spasi tidak sengaja pada API Key dari Environment Variables Vercel
+    const rawApiKey = process.env.GEMINI_API_KEY;
+    const apiKey = rawApiKey ? rawApiKey.trim() : '';
+
     if (!apiKey) {
         return res.status(500).json({ 
-            error: { message: 'GEMINI_API_KEY belum dikonfigurasi di Environment Variables Vercel.' } 
+            error: { message: 'GEMINI_API_KEY tidak ditemukan. Pastikan sudah ditambahkan di Vercel Settings > Environment Variables lalu lakukan Redeploy.' } 
         });
     }
 
     try {
-        const { imageBase64, imageMimeType, systemInstruction, userPrompt } = req.body;
+        // Pastikan req.body ter-parse dengan benar
+        const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+        const { imageBase64, imageMimeType, systemInstruction, userPrompt } = body || {};
 
         if (!imageBase64 || !imageMimeType) {
             return res.status(400).json({ 
-                error: { message: 'Data gambar tidak lengkap.' } 
+                error: { message: 'Data gambar tidak lengkap atau gagal terkirim ke server.' } 
             });
         }
 
-        // Gunakan model Gemini 2.5 Flash yang stabil dan cepat untuk produksi publik
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+        // Menggunakan model gemini-3.8-flash sesuai rekomendasi terbaru Google AI Studio
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         const payload = {
             contents: [
@@ -78,8 +91,10 @@ export default async function handler(req, res) {
         const data = await response.json();
 
         if (!response.ok) {
+            // Tampilkan pesan error spesifik dari Google Gemini API
+            const googleMsg = data?.error?.message || JSON.stringify(data);
             return res.status(response.status).json({
-                error: { message: data.error?.message || 'Terjadi kesalahan pada Gemini API.' }
+                error: { message: `Google API Error (${response.status}): ${googleMsg}` }
             });
         }
 
@@ -89,7 +104,7 @@ export default async function handler(req, res) {
     } catch (error) {
         console.error('Serverless Function Error:', error);
         return res.status(500).json({ 
-            error: { message: 'Terjadi kesalahan internal server: ' + error.message } 
+            error: { message: 'Kesalahan Server Vercel: ' + error.message } 
         });
     }
 }

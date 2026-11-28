@@ -472,12 +472,12 @@
       renderKeywords();
     });
 
-    // Generate langsung dari browser dengan rotasi model otomatis
+    // Generate langsung dari browser (bebas timeout 10 detik Vercel)
     generateBtn.addEventListener('click', async () => {
       if (!compressedBase64) return;
 
       generateBtn.disabled = true;
-      btnText.textContent = 'Menyiapkan Koneksi AI...';
+      btnText.textContent = 'Menganalisis Visual & SEO...';
 
       try {
         let activeKey = (localStorage.getItem('stockmeta_user_api_key') || '').trim();
@@ -513,49 +513,30 @@
 Rules: Generate 48-50 unique lowercase keywords (1-2 words each, no punctuation). Return ONLY valid JSON:
 {"title":"...","description":"...","keywords":["kw1","kw2"]}`;
 
-        // Daftar model alternatif otomatis jika model utama sedang high demand (503) atau rate limit (429)
-        const candidateModels = ['gemini-3.8-flash', 'gemini-3.8-pro'];
-        let data = null;
-        let lastErrMessage = 'Server Google AI sedang sibuk.';
-
-        for (const modelName of candidateModels) {
-          btnText.textContent = `Menganalisis (${modelName})...`;
-          const response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${activeKey}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{
-                  parts: [
-                    { text: promptText },
-                    { inlineData: { mimeType: compressedMimeType, data: compressedBase64 } }
-                  ]
-                }],
-                generationConfig: {
-                  temperature: 0.2,
-                  responseMimeType: 'application/json'
-                }
-              })
-            }
-          );
-
-          const resJson = await response.json();
-          if (response.ok) {
-            data = resJson;
-            break;
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${activeKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: promptText },
+                  { inlineData: { mimeType: compressedMimeType, data: compressedBase64 } }
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.2,
+                responseMimeType: 'application/json'
+              }
+            })
           }
+        );
 
-          lastErrMessage = resJson?.error?.message || `Error HTTP ${response.status}`;
-          if ([404, 429, 500, 503].includes(response.status)) {
-            continue;
-          } else {
-            throw new Error(lastErrMessage);
-          }
-        }
+        const data = await response.json();
 
-        if (!data) {
-          throw new Error(lastErrMessage);
+        if (!response.ok) {
+          throw new Error(data?.error?.message || `Error Google AI (HTTP ${response.status})`);
         }
 
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;

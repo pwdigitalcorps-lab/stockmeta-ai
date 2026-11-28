@@ -57,7 +57,7 @@
     </div>
   </header>
 
-  <!-- Modal BYOK (Bring Your Own Key) -->
+  <!-- Modal BYOK -->
   <div id="apiModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
       <div class="flex items-center justify-between mb-4">
@@ -67,7 +67,7 @@
         </button>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed mb-4">
-        Secara default aplikasi ini menggunakan kuota server. Jika antrean server sedang penuh (Rate Limit), Anda dapat memasukkan <strong>Gemini API Key pribadi</strong> (gratis dari Google AI Studio) agar proses berjalan tanpa batas antrean. Kunci hanya disimpan di browser Anda.
+        Secara default aplikasi ini menggunakan kuota server. Anda juga dapat memasukkan <strong>Gemini API Key pribadi</strong> (gratis dari Google AI Studio) untuk menggunakan kuota pribadi Anda.
       </p>
       <div class="space-y-3">
         <div>
@@ -86,10 +86,8 @@
   <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-      <!-- Kolom Kiri: Upload & Konfigurasi -->
+      <!-- Kolom Kiri -->
       <div class="lg:col-span-5 space-y-6">
-        
-        <!-- Area Upload -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
           <label class="block text-sm font-semibold text-slate-200 mb-3">1. Unggah Foto / Ilustrasi / AI Art</label>
           
@@ -103,7 +101,7 @@
                 </svg>
               </div>
               <p class="text-sm font-medium text-slate-200">Klik atau seret gambar ke sini</p>
-              <p class="text-xs text-slate-400">JPG, PNG, WebP (Otomatis dikompresi agar hemat kuota)</p>
+              <p class="text-xs text-slate-400">JPG, PNG, WebP (Otomatis dikompresi agar cepat)</p>
             </div>
 
             <div id="previewContainer" class="hidden space-y-3">
@@ -116,7 +114,6 @@
           </div>
         </div>
 
-        <!-- Pilih Platform -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
           <div>
             <label class="block text-sm font-semibold text-slate-200 mb-3">2. Pilih Platform Microstock Tujuan</label>
@@ -144,13 +141,11 @@
             </div>
           </div>
 
-          <!-- Konteks Tambahan -->
           <div>
             <label for="customPrompt" class="block text-xs font-medium text-slate-300 mb-1.5">Konteks / Catatan Tambahan (Opsional)</label>
             <input type="text" id="customPrompt" placeholder="Misal: kopi tubruk khas Malang, latar belakang untuk teks..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
           </div>
 
-          <!-- Tombol Generate -->
           <button type="button" id="generateBtn" disabled class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-sm text-white shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
             <svg id="btnIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -158,13 +153,10 @@
             <span id="btnText">Generate Metadata Sekarang</span>
           </button>
         </div>
-
       </div>
 
-      <!-- Kolom Kanan: Hasil Metadata -->
+      <!-- Kolom Kanan -->
       <div class="lg:col-span-7 space-y-6">
-        
-        <!-- Banner Info Algoritma Platform -->
         <div id="platformTipBox" class="bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-4 flex items-start gap-3">
           <svg class="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -174,7 +166,6 @@
           </div>
         </div>
 
-        <!-- Judul -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -182,14 +173,12 @@
               <span id="titleCharCount" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0 karakter</span>
             </div>
             <button type="button" onclick="copyText('resultTitle', 'Judul')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-indigo-300 transition">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
               Copy Judul
             </button>
           </div>
           <input type="text" id="resultTitle" placeholder="Judul otomatis akan muncul di sini..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500" />
         </div>
 
-        <!-- Deskripsi -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-2.5">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
@@ -197,14 +186,12 @@
               <span id="descCharCount" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">0 karakter</span>
             </div>
             <button type="button" onclick="copyText('resultDesc', 'Deskripsi')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-indigo-300 transition">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
               Copy Deskripsi
             </button>
           </div>
           <textarea id="resultDesc" rows="2" placeholder="Deskripsi SEO akan muncul di sini..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-indigo-500 resize-none"></textarea>
         </div>
 
-        <!-- Keywords (Maksimal 50) -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
@@ -216,35 +203,30 @@
                 Hapus Semua
               </button>
               <button type="button" id="copyKeywordsBtn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow transition">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                 Copy Semua Keywords
               </button>
             </div>
           </div>
 
-          <!-- Input Tambah Keyword Manual -->
           <div class="flex gap-2">
             <input type="text" id="addKeywordInput" placeholder="Tambah keyword manual lalu tekan Enter..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
             <button type="button" id="addKeywordBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">Tambah</button>
           </div>
 
-          <!-- Daftar Tag Keywords -->
           <div id="keywordsContainer" class="min-h-[140px] p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap gap-2 content-start">
             <p class="text-xs text-slate-500 italic my-auto mx-auto">Belum ada keywords. Unggah gambar dan klik Generate.</p>
           </div>
 
-          <!-- Format Teks Siap Copy-Paste -->
           <div>
             <label class="block text-[11px] font-medium text-slate-400 mb-1">Format Comma-Separated (Siap Paste ke Form Upload):</label>
             <textarea id="keywordsRawOutput" readonly rows="3" placeholder="keyword1, keyword2, keyword3..." class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800/80 text-xs text-slate-300 focus:outline-none resize-none"></textarea>
           </div>
         </div>
-
       </div>
     </div>
   </main>
 
-  <!-- Toast Notifikasi -->
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 max-w-md">
     <div id="toastContent" class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border text-xs font-medium bg-slate-900 border-slate-700 text-white">
       <span id="toastMessage">Berhasil disalin!</span>
@@ -252,7 +234,6 @@
   </div>
 
   <script>
-    // State Aplikasi
     let compressedBase64 = null;
     let compressedMimeType = 'image/jpeg';
     let selectedPlatform = 'adobe';
@@ -266,7 +247,6 @@
       other: '<strong>Tips Universal (Freepik / Vecteezy / 123RF):</strong> Kombinasikan kata kunci objek utama, gaya visual, palet warna, dan kegunaan desain.'
     };
 
-    // Elemen DOM
     const dropZone = document.getElementById('dropZone');
     const imageInput = document.getElementById('imageInput');
     const uploadPlaceholder = document.getElementById('uploadPlaceholder');
@@ -285,7 +265,6 @@
     const keywordCountBadge = document.getElementById('keywordCountBadge');
     const addKeywordInput = document.getElementById('addKeywordInput');
 
-    // Modal BYOK Elements
     const apiModal = document.getElementById('apiModal');
     const toggleApiModalBtn = document.getElementById('toggleApiModalBtn');
     const closeApiModalBtn = document.getElementById('closeApiModalBtn');
@@ -295,7 +274,6 @@
     const apiStatusDot = document.getElementById('apiStatusDot');
     const apiStatusLabel = document.getElementById('apiStatusLabel');
 
-    // Inisialisasi status BYOK dari localStorage
     function updateApiStatusUI() {
       const savedKey = localStorage.getItem('stockmeta_user_api_key');
       if (savedKey && savedKey.trim() !== '') {
@@ -316,10 +294,10 @@
       const val = userApiKeyInput.value.trim();
       if (val) {
         localStorage.setItem('stockmeta_user_api_key', val);
-        showToast('API Key pribadi disimpan di browser Anda!', 'success');
+        showToast('API Key pribadi disimpan!', 'success');
       } else {
         localStorage.removeItem('stockmeta_user_api_key');
-        showToast('Menggunakan API Key default server.', 'success');
+        showToast('Menggunakan API Key server.', 'success');
       }
       updateApiStatusUI();
       apiModal.classList.add('hidden');
@@ -327,11 +305,10 @@
     clearApiKeyBtn.addEventListener('click', () => {
       localStorage.removeItem('stockmeta_user_api_key');
       updateApiStatusUI();
-      showToast('API Key pribadi dihapus. Kembali ke server default.', 'success');
+      showToast('API Key pribadi dihapus.', 'success');
       apiModal.classList.add('hidden');
     });
 
-    // Fungsi Kompresi & Resize Gambar di Browser (Max 1024px)
     function compressImage(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -364,18 +341,17 @@
             const base64Data = dataUrl.split(',')[1];
             resolve({ dataUrl, base64Data, width, height });
           };
-          img.onerror = () => reject(new Error('Gagal membaca dimensi gambar.'));
+          img.onerror = () => reject(new Error('Gagal membaca gambar.'));
           img.src = event.target.result;
         };
-        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.onerror = () => reject(new Error('Gagal membaca file.'));
         reader.readAsDataURL(file);
       });
     }
 
-    // Penanganan Upload Gambar
     async function handleFileSelect(file) {
       if (!file || !file.type.startsWith('image/')) {
-        showToast('Harap pilih file gambar yang valid (JPG, PNG, WebP).', 'error');
+        showToast('Harap pilih file gambar (JPG, PNG, WebP).', 'error');
         return;
       }
 
@@ -410,12 +386,9 @@
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
       dropZone.classList.remove('border-indigo-500', 'bg-indigo-500/5');
-      if (e.dataTransfer.files.length > 0) {
-        handleFileSelect(e.dataTransfer.files[0]);
-      }
+      if (e.dataTransfer.files.length > 0) handleFileSelect(e.dataTransfer.files[0]);
     });
 
-    // Pemilih Platform
     document.querySelectorAll('.platform-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.platform-btn').forEach(b => {
@@ -432,7 +405,6 @@
       });
     });
 
-    // Update Hitungan Karakter
     resultTitle.addEventListener('input', () => {
       titleCharCount.textContent = `${resultTitle.value.length} karakter`;
     });
@@ -440,7 +412,6 @@
       descCharCount.textContent = `${resultDesc.value.length} karakter`;
     });
 
-    // Render Keywords
     function renderKeywords() {
       keywordCountBadge.textContent = `${keywordsList.length} / 50`;
       keywordsRawOutput.value = keywordsList.join(', ');
@@ -501,7 +472,7 @@
       renderKeywords();
     });
 
-    // Panggil API Backend
+    // Generate langsung dari browser (bebas timeout 10 detik Vercel)
     generateBtn.addEventListener('click', async () => {
       if (!compressedBase64) return;
 
@@ -509,32 +480,85 @@
       btnText.textContent = 'Menganalisis Visual & SEO...';
 
       try {
-        const userApiKey = localStorage.getItem('stockmeta_user_api_key') || '';
+        let activeKey = (localStorage.getItem('stockmeta_user_api_key') || '').trim();
 
-        const response = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            imageBase64: compressedBase64,
-            mimeType: compressedMimeType,
-            platform: selectedPlatform,
-            customPrompt: document.getElementById('customPrompt').value.trim(),
-            userApiKey: userApiKey
-          })
-        });
+        // Jika tidak ada key pribadi, ambil key dari endpoint ringan Vercel
+        if (!activeKey) {
+          const keyRes = await fetch('/api/generate');
+          const keyText = await keyRes.text();
+          let keyData;
+          try {
+            keyData = JSON.parse(keyText);
+          } catch (e) {
+            throw new Error('Gagal mengambil konfigurasi API Key dari server.');
+          }
+          if (!keyRes.ok || !keyData.key) {
+            throw new Error(keyData.error || 'API Key tidak ditemukan di server.');
+          }
+          activeKey = keyData.key;
+        }
+
+        const platformRules = {
+          adobe: 'Adobe Stock: Title max 70 chars, descriptive, no trademark. First 10 keywords highest priority. Desc max 150 chars.',
+          shutterstock: 'Shutterstock: Title 50-70 chars. Desc is main search title (120-190 chars, max 200 chars), rich in keywords.',
+          getty: 'Getty Images / iStock: Factual commercial title max 75 chars. Objective description without hype words.',
+          dreamstime: 'Dreamstime: Title max 80 chars. Unique description (100-180 chars) that MUST differ from title.',
+          other: 'Microstock (Freepik/Vecteezy): SEO title max 70 chars. Descriptive usage & style summary (100-160 chars).'
+        };
+
+        const rule = platformRules[selectedPlatform] || platformRules.adobe;
+        const customPromptVal = document.getElementById('customPrompt').value.trim();
+
+        const promptText = `Expert Microstock SEO generator. Analyze image and output English metadata for ${rule} ${customPromptVal ? 'Context: ' + customPromptVal : ''}
+Rules: Generate 48-50 unique lowercase keywords (1-2 words each, no punctuation). Return ONLY valid JSON:
+{"title":"...","description":"...","keywords":["kw1","kw2"]}`;
+
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${activeKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: promptText },
+                  { inlineData: { mimeType: compressedMimeType, data: compressedBase64 } }
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.2,
+                responseMimeType: 'application/json'
+              }
+            })
+          }
+        );
 
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.error || `Terjadi kesalahan (HTTP ${response.status})`);
+          throw new Error(data?.error?.message || `Error Google AI (HTTP ${response.status})`);
         }
 
-        resultTitle.value = data.title || '';
-        resultDesc.value = data.description || '';
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+          throw new Error('Respons kosong dari AI. Silakan coba lagi.');
+        }
+
+        const parsed = JSON.parse(rawText);
+        const cleanKeywords = Array.from(
+          new Set(
+            (parsed.keywords || [])
+              .map(k => String(k).toLowerCase().replace(/[^a-z0-9 ]/g, '').trim())
+              .filter(k => k.length > 1)
+          )
+        ).slice(0, 50);
+
+        resultTitle.value = parsed.title || '';
+        resultDesc.value = parsed.description || '';
         titleCharCount.textContent = `${resultTitle.value.length} karakter`;
         descCharCount.textContent = `${resultDesc.value.length} karakter`;
 
-        keywordsList = (data.keywords || []).slice(0, 50);
+        keywordsList = cleanKeywords;
         renderKeywords();
         showToast('Metadata SEO berhasil dibuat!', 'success');
 
@@ -546,7 +570,6 @@
       }
     });
 
-    // Fungsi Copy-Paste
     window.copyText = function(elementId, label) {
       const el = document.getElementById(elementId);
       if (!el.value) {
@@ -554,7 +577,7 @@
         return;
       }
       navigator.clipboard.writeText(el.value);
-      showToast(`${label} berhasil disalin ke clipboard!`, 'success');
+      showToast(`${label} berhasil disalin!`, 'success');
     };
 
     document.getElementById('copyKeywordsBtn').addEventListener('click', () => {
@@ -566,7 +589,6 @@
       showToast(`${keywordsList.length} keywords berhasil disalin!`, 'success');
     });
 
-    // Toast Notification
     let toastTimeout;
     function showToast(msg, type = 'success') {
       const toast = document.getElementById('toast');

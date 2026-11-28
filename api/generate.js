@@ -157,8 +157,8 @@ Ketentuan Wajib:
           lastErrorMessage = data?.error?.message || `Error HTTP ${response.status}`;
 
           // Jika key tidak valid (400/403) atau kena rate limit (429), lanjut ke key/model berikutnya
-          if ([400, 403, 404, 429, 500, 503].includes(response.status)) {
-            console.warn(`Gagal pada model ${modelName} (HTTP ${response.status}), mencoba cadangan berikutnya...`);
+          if ([429, 500, 503].includes(response.status)) {
+            wait new Promise(resolve => setTimeout(resolve, 1500));
             continue;
           }
         } catch (fetchErr) {

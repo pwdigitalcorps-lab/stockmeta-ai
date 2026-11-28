@@ -67,7 +67,7 @@
         </button>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed mb-4">
-        Secara default aplikasi ini menggunakan kuota server. Jika antrean server sedang penuh (Rate Limit), Anda dapat memasukkan <strong>Gemini API Key pribadi</strong> (gratis dari Google AI Studio) agar proses berjalan tanpa batas antrean. Kunci hanya disimpan di browser Anda.
+        Secara default aplikasi ini menggunakan kuota server. Jika antrean server sedang penuh atau lambat, Anda dapat memasukkan <strong>Gemini API Key pribadi</strong> (gratis dari Google AI Studio) agar proses berjalan langsung dari browser tanpa batas antrean server. Kunci hanya disimpan di browser Anda.
       </p>
       <div class="space-y-3">
         <div>
@@ -501,16 +501,16 @@
       renderKeywords();
     });
 
-    // Panggil API Backend
+    // Panggil API Backend (dengan Smart Fallback ke Direct API Client)
     generateBtn.addEventListener('click', async () => {
       if (!compressedBase64) return;
 
       generateBtn.disabled = true;
       btnText.textContent = 'Menganalisis Visual & SEO...';
 
-      try {
-        const userApiKey = localStorage.getItem('stockmeta_user_api_key') || '';
+      const userApiKey = localStorage.getItem('stockmeta_user_api_key') || '';
 
+      try {
         const response = await fetch('/api/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -523,28 +523,109 @@
           })
         });
 
+        // Tangani jika respons Vercel bukan JSON (misalnya 504 Gateway Timeout / Unexpected Token A)
+        const contentType = response.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+          throw new Error("Server sedang sangat sibuk (Vercel Timeout).");
+        }
+
         const data = await response.json();
 
         if (!response.ok) {
           throw new Error(data.error || `Terjadi kesalahan (HTTP ${response.status})`);
         }
 
-        resultTitle.value = data.title || '';
-        resultDesc.value = data.description || '';
-        titleCharCount.textContent = `${resultTitle.value.length} karakter`;
-        descCharCount.textContent = `${resultDesc.value.length} karakter`;
-
-        keywordsList = (data.keywords || []).slice(0, 50);
-        renderKeywords();
+        applyMetadataToUI(data);
         showToast('Metadata SEO berhasil dibuat!', 'success');
 
       } catch (err) {
-        showToast(err.message, 'error');
+        console.warn("Mencoba Direct API Fallback karena:", err.message);
+
+        if (!userApiKey) {
+          showToast('Server sedang sibuk/timeout (10s). Silakan coba lagi sebentar, atau masukkan API Key pribadi Anda di menu Pengaturan pojok kanan atas untuk bypass langsung.', 'error');
+          generateBtn.disabled = false;
+          btnText.textContent = 'Generate Metadata Sekarang';
+          return;
+        }
+
+        btnText.textContent = 'Mengambil Jalur Langsung (Direct API)...';
+
+        try {
+          const platformRulesText = {
+            adobe: 'Adobe Stock: Max 70 chars, descriptive, no trademark, first 10 keywords are top priority. Brief 1-2 sentence description (max 150 chars). 48-50 highly relevant keywords, no duplicates, lowercase, order by priority.',
+            shutterstock: 'Shutterstock: Brief 50-70 chars. SEO-rich description used as search title (120-190 chars, max 200 chars). 48-50 natural search term keywords, no duplicates, lowercase.',
+            getty: 'Getty Images / iStock: Factual or commercial title (max 75 chars). Objective description without hyperbole (amazing, best, etc). 48-50 conceptual and precise keywords, lowercase.',
+            dreamstime: 'Dreamstime: Attractive and unique title (max 80 chars). Unique description (100-180 chars), must NOT be identical to the title. 48-50 keywords from general to specific, lowercase.',
+            other: 'General Microstock (Freepik / Vecteezy): SEO-friendly natural title (max 70 chars). Informative visual style and usage description (100-160 chars). 48-50 mix of visual, color, and object keywords, lowercase.'
+          };
+
+          const selRule = platformRulesText[selectedPlatform] || platformRulesText.adobe;
+          const customPromptVal = document.getElementById('customPrompt').value.trim();
+
+          const directSystemPrompt = `Act as an expert Microstock SEO generator. Analyze the image and generate metadata optimized for ${selectedPlatform} in English. Rule: ${selRule}. ${customPromptVal ? 'Add context: ' + customPromptVal : ''}. CRITICAL REQUIREMENT: Return ONLY a valid JSON object. No conversation, no markdown backticks, no reasoning, no "thinking" process. Answer instantly. Format: {"title": "...", "description": "...", "keywords": ["kw1", "kw2", ... "kw50"]}`;
+
+          const directResponse = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${userApiKey}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { text: directSystemPrompt },
+                    { inlineData: { mimeType: compressedMimeType, data: compressedBase64 } }
+                  ]
+                }],
+                generationConfig: { temperature: 0.15, responseMimeType: 'application/json' }
+              })
+            }
+          );
+
+          const directData = await directResponse.json();
+          if (!directResponse.ok) {
+            throw new Error(directData?.error?.message || "Koneksi Google API Langsung Gagal.");
+          }
+
+          const rawText = directData?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error("Respons langsung kosong.");
+
+          const parsed = JSON.parse(rawText);
+          const cleanKeywords = Array.from(
+            new Set(
+              (parsed.keywords || [])
+                .map(k => String(k).toLowerCase().replace(/[^a-z0-9 ]/g, '').trim())
+                .filter(k => k.length > 1)
+            )
+          ).slice(0, 50);
+
+          applyMetadataToUI({
+            title: parsed.title || '',
+            description: parsed.description || '',
+            keywords: cleanKeywords
+          });
+
+          showToast('Metadata berhasil dibuat lewat jalur langsung (bypass)!', 'success');
+
+        } catch (directErr) {
+          showToast(`Gagal: ${directErr.message}`, 'error');
+        }
+
       } finally {
         generateBtn.disabled = false;
         btnText.textContent = 'Generate Metadata Sekarang';
       }
     });
+
+    // Helper untuk menerapkan data ke UI
+    function applyMetadataToUI(data) {
+      resultTitle.value = data.title || '';
+      resultDesc.value = data.description || '';
+      titleCharCount.textContent = `${resultTitle.value.length} karakter`;
+      descCharCount.textContent = `${resultDesc.value.length} karakter`;
+
+      keywordsList = (data.keywords || []).slice(0, 50);
+      renderKeywords();
+    }
 
     // Fungsi Copy-Paste
     window.copyText = function(elementId, label) {

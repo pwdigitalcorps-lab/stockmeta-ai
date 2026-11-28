@@ -113,7 +113,7 @@ Ketentuan Wajib:
       }
     });
 
-    // 2. Daftar model berurutan (Utama -> Cadangan Lite jika kuota utama penuh)
+    // 2. Daftar model berurutan
     const modelsToTry = ['gemini-3.8-flash'];
     let lastErrorStatus = 500;
     let lastErrorMessage = 'Semua API Key dan model sedang mencapai batas kuota.';
